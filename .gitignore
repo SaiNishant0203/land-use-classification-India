@@ -72,3 +72,8 @@ data/processed/lu/prox/*
 !data/processed/lu/prox/roads_major_2023.gpkg
 !data/processed/lu/prox/orr_access.gpkg
 !data/processed/lu/prox/metro_stations_opening.csv
+
+# final model: Earth Engine batch cache (feat_ee_full.parquet holds the same data) and run logs
+experiments/final_model/ee_cache/
+experiments/final_model/*.log
+experiments/feature_tests/*.log

@@ -25,6 +25,8 @@ at the repo root; the results are in `outputs/change/` (start with `outputs/chan
 | 9 | `09_added_value.py` | how much each group of factors adds (nested and drop-one ρ² and cross-validated AUC), since with 120,000 cells almost anything passes \|t\| ≥ 1.96 | `<results>/added_value/` |
 | 10 | `10_bus_stops.py` | distance to the nearest bus stop and stops within 1 km, added to the final specification | `<results>/bus_stops/` |
 | 11 | `11_zoning.py` | HMDA Master Plan 2031 zone dummies (base: conservation), added to the final specification: rates by zone, group Wald, elimination | `<results>/zoning/` |
+| 12 | `12_worked_example.py` | teaching example for `DISCRETE_CHOICE_MODELS_EXPLAINED.md`: a 4-factor logit fitted by hand (Newton-Raphson), against a straight line and a probit, with every test | `outputs/change/worked_example[_persist]/` |
+| 13 | `13_refine.py` | where the specification can improve: LightGBM benchmark, each factor as a spline, slopes by CBD ring, stricter selection (\|t\| ≥ 3.42), simple one-coefficient fixes (night lights on a log scale, CBD and mix hinges) | `<results>/refine/` (`REFINE.md`, `fig_bends.png`) |
 
 **Switches** (environment variables, read by every script):
 
@@ -38,6 +40,9 @@ Order for all of HMDA: `02`, `04` with `SKIP_EE=1`, `04 terrain` (Earth Engine),
 `06 florida`, `06`, `08`, `05`, `09`, `10`, `11`. Results: `outputs/change/hmda/HMDA_RESULTS.md` and
 `outputs/change/hmda_persist/PERSIST_RESULTS.md`. Run times: about 5 minutes for `02` and `04`, 14 minutes for
 terrain, under 2 minutes for all models and tests.
+
+**On the laptop, set `OPENBLAS_NUM_THREADS=4`** before the model scripts: with the default threading one logit
+fit on 120,000 cells takes about 8 times longer (2 s vs 17 s, 18 Nov), and two runs side by side stall.
 
 Run order (trial): 2 → 4 → 7 → 3, 5, 6. Steps 3, 5 and 6 take a minute or two each. Step 4 takes about 15 minutes,
 because reading the OSM files dominates. Step 7 takes about 10 minutes, because reading the SHRUG CSVs dominates.

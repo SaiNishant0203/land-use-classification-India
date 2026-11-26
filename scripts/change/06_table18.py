@@ -3,7 +3,8 @@ Hyderabad analogue of Table 18 in the reference report (UCF/FDOT Final Report, Â
 Model of Land Use Change (Base: No Change)"), on the 3-AC trial sample.
 
 Like Table 18:
-  - one binary logit, change vs no change, for land that is vacant at t-1 (here: undeveloped 20 m cells)
+  - one binary logit, change vs no change, for the land at risk at t-1 (here: undeveloped 20 m cells). Table 18
+    itself is the single-family residential version; the closest to open land is Table 94 (vacant residential)
   - variables grouped under headers with their base category; neighbourhood land use as % by area
   - final specification keeps only significant variables (backward elimination from all candidates,
     dropping the least significant one at a time until every |t| >= 1.96; t from cluster-robust

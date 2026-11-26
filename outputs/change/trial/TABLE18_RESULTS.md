@@ -1,7 +1,7 @@
 # Hyderabad version of Table 18: binary logit model of land-use change (Base: no change)
 
 *5 Nov 2026, trial region (3 constituencies: Maheshwaram, Rajendranagar, Serilingampally; 1,164 km²).
-The "vacant parcel" is a 20 m cell that is undeveloped at t−1 (open land or trees, Open Buildings
+Our "parcel" is a 20 m cell that is undeveloped at t−1 (open land or trees, Open Buildings
 cover < 5%). Change = confirmed development by t (our map built + Open Buildings new building). Two
 periods, 2017→2020 and 2020→2023, pooled with a period dummy. Code: `scripts/change/06_table18.py`;
 tables in `table18/`.*

@@ -1,0 +1,5 @@
+factor,label,reason
+elev_100m,Elevation (100 m),"negative on its own (-0.56, t -5.5), positive in the model (+0.24), not significant in 2017-20; no mechanism we can name once slope, relief and drainage are in"
+in_ghmc,Inside GHMC (village values are city-wide averages),"a control for census values being city-wide averages inside GHMC; with the census factors eliminated it has no job left, and its sign flips (+1.54 alone, -0.20 in the model)"
+road_10km,Road length in the 4 km x 4 km window (10 km),auto: weak (t -2.74) and its sign (-0.019) is against both the expected sign (+) and its sign on its own (+0.114)
+ln_popdens_vill,Ln(people per km2 in the village / town),auto: weak (t -2.21) and its sign (-0.044) is against both the expected sign (+) and its sign on its own (+0.473)

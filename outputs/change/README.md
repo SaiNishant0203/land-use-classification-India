@@ -7,7 +7,9 @@
 
 Prof. Eluru asked for the next step after the land-use maps. The question is **why** land changes, not
 only where. The template is Table 18 in his reference report: a UCF/FDOT study for Florida, where the
-first step is a **binary logit of land-use change** (change vs no change, for vacant parcels).
+first step is a **binary logit of land-use change** (change vs no change), fitted for each current land use.
+Table 18 is the single-family residential version; the closest to our open land is Table 94 (vacant
+residential).
 
 Our version:
 - **Unit:** a 20 m cell from our final maps (we have no parcels).
@@ -45,8 +47,9 @@ At risk in every rule: cells that are trees or open in our map at the start, wit
 - Open Buildings misses most new building at 20 m, so the strict rule keeps only about 1 in 7 real changes.
 - The map's built share grew from 13.4% to 16.6% of HMDA in 2017–2023, about 40 km² a year, which fits the
   persistence rate (about 0.55% of open land a year).
-- Florida counts a vacant parcel as changed when its tax-roll land-use code changes; their Table 18
-  constant implies about 1% a year, the same order.
+- Florida counts a parcel as changed when its tax-roll land-use code changes. The report states no observed
+  yearly rate, so there is no Florida number to compare with (an earlier "≈ 1% a year" here was read off
+  the Table 18 constant, which is the single-family residential model and gives no rate on its own).
 
 **Why it is not settled:**
 - The persistence run has odd signs: steeper land and land farther from the city get built **more**, and

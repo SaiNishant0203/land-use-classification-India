@@ -1,0 +1,5 @@
+model,AUC_cv
+district and period only,0.5946270961925524
+"distance to the dense city only (+ district, period)",0.7961440085802673
+"final logit (24 factors + district, period)",0.8759329216754332
+"LightGBM on the same 24 factors + district, period",0.8900496381494944

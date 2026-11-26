@@ -2,8 +2,9 @@
 
 **Question.** Of the land that was open or tree-covered in 2017 (or 2020), which cells were built
 on three years later, and which factors explain that? Prof. Eluru's template is Table 18 of his reference
-report: a binary logit of land-use change (change vs no change) for vacant land, with every factor measured
-before the change. This is the first run of that model on our 20 m maps.
+report: a binary logit of land-use change (change vs no change), with every factor measured before the
+change. (Table 18 is the version for single-family residential parcels; the closest to our open land is
+Table 94, vacant residential.) This is the first run of that model on our 20 m maps.
 
 **Why.** The land-use maps say *where* land changed. For the transport paper we need to know *why*:
 access (airport, job centres, roads, ORR, metro), the neighbourhood, land that can't be built on, and

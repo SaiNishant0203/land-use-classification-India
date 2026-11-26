@@ -66,6 +66,8 @@ rule to use is the one open question**, settled by a 60-cell eyeball check. Unti
 | F1–F2 | 11 Nov | HMDA | 20 m | 120,000 | strict / persistence | nested and drop-one added fit | distance to city alone: AUC 0.60 → 0.80 | `hmda*/added_value/ADDED_VALUE.md` |
 | G1–G2 | 11 Nov | HMDA | 20 m | 120,000 | strict / persistence | + bus-stop factors | AUC +0.001 | `hmda*/bus_stops/BUS_STOPS.md` |
 | H1–H2 | 12 Nov | HMDA | 20 m | 120,000 | strict / persistence | + master-plan zone dummies | χ² 185 / 173 on 8 df; AUC +0.004 / +0.001 | `hmda*/zoning/ZONING.md` |
+| I1 | 18 Nov | HMDA | 20 m | 120,000 (12,314) | strict | 4-factor teaching logit, fitted by hand, vs straight line and probit | AUC 0.807 | `DISCRETE_CHOICE_MODELS_EXPLAINED.md`, `outputs/change/worked_example/` |
+| I2 | 18 Nov | HMDA | 20 m | 120,000 | strict / persistence | refinement: LightGBM benchmark, splines, slopes by CBD ring, \|t\| ≥ 3.42, night-lights fix, CBD and mix hinges | refined AUC 0.851 / 0.852 (R1 0.844 / 0.850) | `MODEL_REFINEMENT.md`, `hmda*/refine/REFINE.md` |
 
 **Sample data for every change-model run** (enough to refit all of them, in the repo):
 `data/processed/change/trial_cells_{full,census}.parquet`, `hmda_cells_{full,census}.parquet`,
@@ -81,8 +83,12 @@ which lower them (terrain, lakes, restricted land)?
 
 **Why a discrete-choice model.** Each piece of open land makes a yes/no "choice" over a period: get built
 or stay open. A binary logit estimates how each factor shifts the odds of "yes". This is the first step of
-the Florida land-use model (UCF/FDOT report, Figure 12, Table 18): a binary logit of whether a vacant parcel
-changes use between t−1 and t.
+the Florida land-use model (UCF/FDOT report, Figure 12): a binary logit of whether a parcel changes use
+between t−1 and t, fitted separately for each current land use.
+- **Table 18** (§7.2) shows it for **single-family residential** parcels. We follow its layout.
+- **The vacant-land versions** are in the appendix (§12.2): **Table 94** (vacant residential, the closest
+  match to "open land gets built"), Table 78 (vacant commercial) and Table 30 (agricultural).
+- Earlier versions of this report called Table 18 the vacant-parcel model (corrected 18 Nov; §13).
 
 | period | what happened | outcome |
 |---|---|---|
@@ -150,7 +156,7 @@ This is the method of runs C–H. The 300 m and 10 m models (A, B) are in §5–
   of Florida's parcel.
 - **Periods:** 2017 → 2020 and 2020 → 2023, pooled with a period dummy, and also fitted separately.
 
-### 3.2 Who is "at risk" (the vacant parcels)
+### 3.2 Who is "at risk" (our stand-in for vacant parcels)
 A cell is at risk in a period if, at the start, the map says **trees or open** and Open Buildings cover is
 **below 5%**. In HMDA that is 16.3 M cells in 2017 and 16.0 M in 2020 (of 19.1 M).
 
@@ -612,9 +618,14 @@ change, and the user challenged it. So every cell undeveloped in the 2017 map wa
 
 **Conclusion.** Open Buildings misses most new building at 20 m; the strict rule keeps only about **1 in 7
 real changes**. The corrected rate is about **0.55% a year, 1.4% per 3 years**.
-**Florida for comparison:** Table 18 models the annual change of a vacant parcel's tax-roll use code; its
-constant (−4.333) implies about **1% a year**, the same order. 10% of HMDA's open land changing in 3 years
-isn't plausible: all built land is only 13–17% of HMDA.
+**No Florida rate to compare with (corrected 18 Nov).** An earlier version said Table 18's constant
+(−4.333) implies about 1% of vacant parcels changing a year. That was wrong twice:
+- Table 18 is the single-family residential model; vacant residential is Table 94 (§13);
+- a constant alone gives no rate, because every other factor shifts it.
+
+The report doesn't state an observed annual change rate, so the plausibility check is internal: 1.4% per 3
+years matches the net growth of the map's built share (13.4% → 16.6% of HMDA, about 40 km² a year). 10% of
+HMDA's open land changing in 3 years isn't plausible: all built land is only 13–17% of HMDA.
 
 ### 9.2 E1: Table 18 under the persistence rule (`hmda_persist/table18_census/`)
 
@@ -802,20 +813,34 @@ Per period the pattern holds (e.g. strict residential 1.92 then 1.64; manufactur
 
 ---
 
-## 13. Comparison with Florida's Table 18
+## 13. Comparison with the Florida models
 
-| Florida (UCF/FDOT, vacant parcels, annual) | Hyderabad (ours, open 20 m cells, 3-year periods) |
-|---|---|
-| change = tax-roll land-use code changes | change = built in our map (strict: + Open Buildings; persistence: built two years running) |
-| ≈ 1% of vacant parcels a year (from the constant −4.333) | 0.23% (strict) or 1.4% (persistence) per 3 years |
-| % Hispanic, % zero-vehicle households | SC/ST share (trial), two-wheeler households (trial); dropped HMDA-wide |
-| job density (+) | job mass + only without land-use mix; HMDA keeps the *kind* of jobs: big employers +, IT +, manufacturing − |
-| ln parcel area | none (all cells are 400 m²; no parcel map) |
-| block-group land use % | land use within 1 km %, land-use mix, distance to the dense city |
-| % flood zone A | lake edge, distance to lakes, slope, relief, restricted land |
-| – | accessibility: old CBD, ORR interchanges, major roads (HMDA-wide); airport, HITEC (south-west) |
-| – (zoning not in Table 18) | Master Plan 2031 zones |
-| t-stats 2.8–53 | t-stats 2–25 (cluster-robust) |
+**Which Florida table (corrected 18 Nov, after a check by Ethan).**
+- The Florida framework fits the change logit separately for each current land use.
+- §7.2 of the report shows it for **single-family residential** parcels: Table 18, whose layout we follow.
+- The appendix (§12.2) has the others. The closest match to "open land gets built" is **Table 94, vacant
+  residential** (§12.2.17), with Table 78 (vacant commercial) and Table 30 (agricultural).
+- §7.2.1's text says "a vacant parcel", which is why earlier versions of this report called Table 18 the
+  vacant-parcel model.
+
+| | Florida Table 18 (single-family residential parcels, annual) | Florida Table 94 (vacant residential parcels, annual) | Hyderabad (open 20 m cells, 3-year periods) |
+|---|---|---|---|
+| at risk | parcels in single-family residential use | parcels in vacant residential use | cells open or under trees at the start |
+| change | the parcel's land-use code in the Department of Revenue assessment roll changes | same | built in our map (strict: + Open Buildings; persistence: built two years running) |
+| constant | −4.333 | −3.362 | −4.843 (strict), −5.310 (persistence), corrected for the sampling |
+| change rate | not stated in the report; a constant alone gives no rate | not stated | 0.23% (strict) or 1.4% (persistence) per 3 years |
+| people | % Hispanic (−), % zero-vehicle households (+) | population (+), % White (−), % 3+ vehicle households (−), median income (+) | SC/ST share, two-wheeler households (trial only); none HMDA-wide |
+| jobs | job density (+0.205) | job density (+0.911, t 27.5) | job mass + only without land-use mix; HMDA keeps the *kind* of jobs: big employers +, IT +, manufacturing − |
+| parcel size | ln parcel area (−0.435) | ln parcel area (−0.267) | none (all cells are 400 m²; no parcel map). Nearest substitute: the size of the open patch a cell sits in |
+| land use nearby | block group % single-family (−), % multi-family (+) | block group % vacant land (−) | land use within 1 km %, land-use mix, distance to the dense city |
+| hazards and constraints | % flood zone A (+) | – | lake edge, distance to lakes, slope, relief, restricted land |
+| access | – | – | old CBD, ORR interchanges, major roads (HMDA-wide); airport, HITEC (south-west) |
+| zoning | – | – | Master Plan 2031 zones |
+| t-stats | 2.8–53 | 3.1–51 | 2–25 (cluster-robust) |
+
+In the vacant-residential model the largest t-values are the block group's vacant share (−36), median
+income (+28), job density (+28) and parcel size (−22). We have jobs (as their kind) and land use nearby, but
+not income or parcel size.
 
 ---
 
@@ -827,8 +852,8 @@ Per period the pattern holds (e.g. strict residential 1.92 then 1.64; manufactur
   conclusions.
 - **Robust findings:** open, tree-less, flat, unrestricted land in mixed neighbourhoods near existing
   development and major roads, away from lake beds, gets built; the old CBD and ORR interchanges matter
-  HMDA-wide; the airport and HITEC matter only in the south-west; master-plan zoning matters in the planned
-  direction.
+  HMDA-wide (but see §14.2a: the ORR can't be separated from the CBD's 20 km ring); the airport and HITEC
+  matter only in the south-west; master-plan zoning matters in the planned direction.
 - **Zoning layer:** `data/processed/masterplan/mp2031_zones_20m.tif`.
 
 ### 14.2 Provisional: the change rule (the eyeball check decides)
@@ -842,6 +867,16 @@ nothing), 10 "confirmed", 10 "stable" as controls; labels U / X / B / C / L / R 
 | many solar / quarry (S, Q) | leave them out of "development" |
 
 Then one rerun (about 20 minutes) gives the final Table 18 with zoning.
+
+### 14.2a Refinement (18 Nov, I2; details in `MODEL_REFINEMENT.md`)
+- **Bug:** `ln_viirs` was `log1p` of a radiance of 0.002–1.1, i.e. not logged. As ln(radiance), night
+  lights are positive under both rules (twice as bright × 1.46–1.55); the persistence run's −4.06 was this bug.
+- **Shapes:** the old CBD has no pull within ~20 km and a steep one beyond (half as far × 2.7); mix gains
+  little above 0.5. One hinge each lifts held-out AUC 0.844 → 0.851 (strict, with zones).
+- **ORR:** distance to an interchange correlates 0.79 with "beyond 20 km from the CBD"; with the CBD hinge
+  in, ORR is no longer significant (strict t −0.3). §8's "ORR matters HMDA-wide" needs this caveat.
+- **Major roads** matter beyond 20 km from the CBD, not inside it.
+- Proposed for the final rerun; `06_table18.py` is not changed yet.
 
 ### 14.3 Dropped, and why
 | what | why |
@@ -869,7 +904,8 @@ Then one rerun (about 20 minutes) gives the final Table 18 with zoning.
 7. **Census inside GHMC:** two polygons in SHRUG, so city-wide averages there.
 8. **Districts** come from the nearest 2017 polling station and are approximate near borders.
 9. **Bus stops** are today's stops; **zoning** covers 74% of HMDA (not the core) and is read from scans.
-10. **Straight-line distances**, not network travel time.
+10. **Straight-line distances**, not network travel time. With them, the ORR can't be told apart from the
+    20 km ring of the city (§14.2a).
 11. **The first change-rate claim** (about 0.1% a year, "most map change is noise") was wrong and was
     corrected on 11 Nov (§9).
 
@@ -890,6 +926,8 @@ Then one rerun (about 20 minutes) gives the final Table 18 with zoning.
    list with names.
 5. **GO 111:** the 84 notified villages, for a before / after test of the 2022 repeal.
 6. **Further Florida steps:** the new land-use type after change (residential vs non-residential).
+7. **Compare with Florida's Table 94** (vacant residential) rather than Table 18 when discussing factors;
+   build open-patch size as the stand-in for parcel size.
 
 ---
 
